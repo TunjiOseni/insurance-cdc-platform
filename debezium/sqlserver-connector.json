@@ -1,0 +1,26 @@
+{
+  "name": "insurance-sqlserver-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.sqlserver.SqlServerConnector",
+
+    "database.hostname": "host.docker.internal",
+    "database.port": "1433",
+    "database.user": "sa",
+    "database.password": "ok",
+    "database.names": "InsuranceDB",
+
+    "topic.prefix": "insurance",
+
+    "table.include.list": "dbo.Policy",
+
+    "database.encrypt": "false",
+    "database.trustServerCertificate": "true",
+
+    "snapshot.mode": "initial",
+
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:9093",
+    "schema.history.internal.kafka.topic": "insurance-schema-history",
+
+    "include.schema.changes": "false"
+  }
+}

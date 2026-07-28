@@ -1,0 +1,19 @@
+# merge/config.py
+
+CLICKHOUSE_CONFIG = {
+    "host": "localhost",
+    "port": 8123,
+    "username": "default",
+    "password": "",
+    "database": "insurance_dw",
+}
+
+PIPELINE_NAME = "policy_merge"
+
+STREAM_TABLE = "fact_policy_stream"
+
+TARGET_TABLE = "fact_policy"
+
+CONTROL_TABLE = "etl_control"
+
+BATCH_SIZE = 50000
