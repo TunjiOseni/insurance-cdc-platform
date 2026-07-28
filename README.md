@@ -1,6 +1,16 @@
 # Insurance CDC Platform
 
-A real-time Change Data Capture (CDC) platform that streams policy data from Microsoft SQL Server into a ClickHouse data warehouse using Debezium, Apache Kafka, Spark Structured Streaming, and Python.
+A real-time Change Data Capture (CDC) platform that streams policy changes from Microsoft SQL Server into a ClickHouse analytical warehouse using Debezium, Apache Kafka, Spark Structured Streaming, Python, and Apache Airflow.
+
+---
+
+## Architecture
+
+<p align="center">
+  <img src="docs/architecture/images/insurance_cdc_architecture.png"
+       alt="Insurance CDC Platform Architecture"
+       width="900">
+</p>
 
 ---
 
@@ -47,16 +57,18 @@ The platform consists of:
 
 ## Technology Stack
 
-| Technology | Purpose |
-|------------|---------|
-| SQL Server | Source OLTP Database |
-| Debezium | Change Data Capture |
-| Apache Kafka | Event Streaming |
-| Apache Spark | Stream Processing |
-| ClickHouse | Data Warehouse |
-| Python | Merge Engine |
-| Apache Airflow | Workflow Orchestration |
-| Docker | Infrastructure |
+| Layer | Technology |
+|--------|------------|
+| Source Database | Microsoft SQL Server |
+| CDC | Debezium |
+| Event Streaming | Apache Kafka |
+| Stream Processing | Apache Spark Structured Streaming |
+| Landing Layer | ClickHouse |
+| Merge Engine | Python |
+| Data Warehouse | ClickHouse Star Schema |
+| Orchestration | Apache Airflow |
+| Containerization | Docker |
+| Version Control | Git & GitHub |
 
 ---
 
@@ -80,26 +92,79 @@ insurance-cdc-platform/
 ├── state/
 ├── requirements.txt
 └── README.md
-```
-
 ---
 
+```
 ## Features
 
-- Real-time CDC using Debezium
-- Kafka event streaming
+- Real-time CDC from SQL Server
+- Debezium SQL Server Connector
+- Kafka Event Streaming
 - Spark Structured Streaming
-- ClickHouse landing tables
-- Python merge engine
-- Insert processing
-- Update processing
-- Soft delete support
-- Incremental checkpointing
-- Audit logging
-- Airflow scheduling
-- Star schema loading
+- ClickHouse Landing Layer
+- Incremental Merge Engine
+- Soft Delete Support
+- Offset Checkpointing
+- ETL Audit Logging
+- Airflow Orchestration
+- Star Schema Data Warehouse
+
+
+## Repository Structure
+
+insurance-cdc-platform/
+│
+├── airflow/
+├── clickhouse/
+│   ├── ddl/
+│   └── queries/
+├── config/
+├── consumer/
+├── debezium/
+├── docker/
+├── docs/
+│   └── architecture/
+├── merge/
+├── producer/
+├── spark/
+├── spark_jobs/
+├── tests/
+├── README.md
+└── requirements.txt
 
 ---
+
+# Step 5: Add a Data Flow Section
+
+````markdown
+## Data Flow
+
+```text
+SQL Server
+     │
+     ▼
+Debezium
+     │
+     ▼
+Kafka
+     │
+     ▼
+Spark Streaming
+     │
+     ▼
+fact_policy_stream
+     │
+     ▼
+Python Merge Engine
+     │
+     ▼
+fact_policy
+     │
+     ▼
+Airflow Monitoring
+```
+
+
 
 ## CDC Operations
 
