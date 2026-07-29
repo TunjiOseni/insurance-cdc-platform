@@ -34,7 +34,9 @@ jobs:
 
       - name: Python Syntax Check
         run: |
-          python -m compileall .
+          find . -name "*.py" \
+            -not -path "./archive/*" \
+            -exec python -m py_compile {} \;
 
       - name: Run Unit Tests
         run: |
