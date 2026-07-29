@@ -1,241 +1,175 @@
 # Insurance CDC Platform
 
-A real-time Change Data Capture (CDC) platform that streams policy changes from Microsoft SQL Server into a ClickHouse analytical warehouse using Debezium, Apache Kafka, Spark Structured Streaming, Python, and Apache Airflow.
+## Table of Contents
+
+- Architecture
+- Features
+- Technology Stack
+- Project Structure
+- Installation
+- Pipeline Flow
+- Running the Platform
+- Screenshots
+- Future Improvements
+- Author
+
+## Highlights
+
+- Real-time Change Data Capture (CDC)
+- Event-driven architecture
+- Streaming analytics pipeline
+- Incremental merge processing
+- Checkpoint and audit tracking
+- Production-ready orchestration with Airflow
+- Docker-ready deployment
+
+
+
+A production-style Change Data Capture (CDC) platform that streams changes from SQL Server into ClickHouse using Debezium, Kafka, Spark Structured Streaming, Python Merge Engine, and Apache Airflow.
 
 ---
 
+# Insurance CDC Platform
+
+![Python](https://img.shields.io/badge/Python-3.8-blue)
+![Spark](https://img.shields.io/badge/Spark-3.5-orange)
+![Kafka](https://img.shields.io/badge/Kafka-4.1-black)
+![ClickHouse](https://img.shields.io/badge/ClickHouse-Latest-yellow)
+![Airflow](https://img.shields.io/badge/Airflow-3.x-red)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 ## Architecture
 
+## Architecture Overview
+
+The platform implements an end-to-end CDC pipeline that captures transactional changes from SQL Server and delivers them into an analytical ClickHouse warehouse using Apache Kafka and Spark Structured Streaming. Apache Airflow orchestrates the workflow while a custom Python merge engine applies incremental updates and soft deletes.
+
 <p align="center">
-  <img src="docs/architecture/images/insurance_cdc_architecture.png"
-       alt="Insurance CDC Platform Architecture"
-       width="900">
+    <img src="docs/images/insurance_cdc_architecture.png" width="1000">
 </p>
 
 ---
 
-## Overview
-
-This project demonstrates how to build an enterprise-grade real-time data pipeline capable of capturing inserts, updates, and deletes from a transactional SQL Server database and loading them into a dimensional data warehouse.
-
-The platform consists of:
-
-- SQL Server transactional database
-- Debezium SQL Server CDC Connector
-- Apache Kafka
-- Apache Spark Structured Streaming
-- ClickHouse Landing Tables
-- Python Merge Engine
-- ClickHouse Star Schema
-- Apache Airflow Orchestration
-
----
-
-## Architecture
-
-```
-                 SQL Server
-                      │
-                SQL Server CDC
-                      │
-                Debezium Connector
-                      │
-                  Apache Kafka
-                      │
-          Spark Structured Streaming
-                      │
-        fact_policy_stream (Landing)
-                      │
-             Python Merge Engine
-                      │
-             ClickHouse Star Schema
-                      │
-                Apache Airflow
-```
-
----
-
 ## Technology Stack
+| Component        | Technology                 |
+| ---------------- | -------------------------- |
+| Source Database  | SQL Server                 |
+| CDC              | Debezium                   |
+| Streaming        | Apache Kafka 4.1           |
+| Processing       | Spark Structured Streaming |
+| Data Warehouse   | ClickHouse                 |
+| Orchestration    | Apache Airflow             |
+| Language         | Python                     |
+| OS               | Ubuntu Linux               |
+| Containerization | Docker                     |
 
-| Layer | Technology |
-|--------|------------|
-| Source Database | Microsoft SQL Server |
-| CDC | Debezium |
-| Event Streaming | Apache Kafka |
-| Stream Processing | Apache Spark Structured Streaming |
-| Landing Layer | ClickHouse |
-| Merge Engine | Python |
-| Data Warehouse | ClickHouse Star Schema |
-| Orchestration | Apache Airflow |
-| Containerization | Docker |
-| Version Control | Git & GitHub |
 
 ---
 
 ## Project Structure
 
-```
+```text
 insurance-cdc-platform/
 │
 ├── airflow/
-├── archive/
-├── clickhouse/
-├── config/
-├── debezium/
-├── docker/
-├── docs/
-├── merge/
-├── spark/
-├── tests/
-├── checkpoints/
-├── logs/
-├── state/
-├── requirements.txt
-└── README.md
----
-
-```
-## Features
-
-- Real-time CDC from SQL Server
-- Debezium SQL Server Connector
-- Kafka Event Streaming
-- Spark Structured Streaming
-- ClickHouse Landing Layer
-- Incremental Merge Engine
-- Soft Delete Support
-- Offset Checkpointing
-- ETL Audit Logging
-- Airflow Orchestration
-- Star Schema Data Warehouse
-
-
-## Repository Structure
-
-insurance-cdc-platform/
+│   └── dags/
 │
-├── airflow/
 ├── clickhouse/
 │   ├── ddl/
 │   └── queries/
+│
 ├── config/
+│
 ├── consumer/
+│
 ├── debezium/
+│
 ├── docker/
+│
 ├── docs/
-│   └── architecture/
+│   └── images/
+│
 ├── merge/
+│
 ├── producer/
+│
 ├── spark/
-├── spark_jobs/
+│
 ├── tests/
-├── README.md
-└── requirements.txt
+│
+└── README.md
+```
+
+---
+## Instalation
+
+git clone https://github.com/TunjiOseni/insurance-cdc-platform.git
+
+cd insurance-cdc-platform
+
+python3 -m venv kafka_venv
+
+source kafka_venv/bin/activate
+
+pip install -r requirements.txt
 
 ---
 
-# Step 5: Add a Data Flow Section
-
-````markdown
 ## Data Flow
 
-```text
+The platform captures changes from SQL Server using Debezium, streams them through Apache Kafka, processes them in real time with Spark Structured Streaming, loads them into ClickHouse staging tables, and finally applies UPSERT and soft-delete logic through a Python merge engine orchestrated by Apache Airflow.
+
+## Pipeline Flow
+
 SQL Server
-     │
-     ▼
+      │
+      ▼
 Debezium
-     │
-     ▼
-Kafka
-     │
-     ▼
+      │
+      ▼
+Kafka Topic
+      │
+      ▼
 Spark Streaming
-     │
-     ▼
-fact_policy_stream
-     │
-     ▼
-Python Merge Engine
-     │
-     ▼
-fact_policy
-     │
-     ▼
-Airflow Monitoring
-```
-
-
-
-## CDC Operations
-
-The pipeline supports:
-
-- Create (c)
-- Update (u)
-- Delete (d)
-- Snapshot (r)
-
-Delete events are implemented as soft deletes by inserting a new record with:
-
-```
-IsDeleted = 1
-```
-
-allowing complete history to be preserved.
+      │
+      ▼
+ClickHouse
+      │
+      ▼
+Merge Engine
+      │
+      ▼
+Analytics
 
 ---
+## Features
 
-## Landing Table
+✔ SQL Server CDC
 
-Incoming Kafka events are stored in
+✔ Debezium Change Capture
 
-```
-insurance_dw.fact_policy_stream
-```
+✔ Apache Kafka Streaming
 
-Each record contains
+✔ Spark Structured Streaming
 
-- Kafka Partition
-- Kafka Offset
-- CDC Operation
-- Processing Timestamp
+✔ ClickHouse Data Warehouse
 
-which enables incremental processing.
+✔ Merge Engine
 
----
+✔ Airflow Orchestration
 
-## Merge Process
+✔ Incremental Processing
 
-The merge engine:
+✔ Checkpoint Recovery
 
-1. Reads the last checkpoint
-2. Retrieves new CDC events
-3. Processes inserts
-4. Processes updates
-5. Processes deletes
-6. Updates checkpoint
-7. Writes audit log
+✔ Audit Logging
 
----
-
-## Audit Logging
-
-Each merge execution records:
-
-- Start Time
-- End Time
-- Rows Inserted
-- Rows Updated
-- Rows Deleted
-- Processing Duration
-- Status
-- Error Message
 
 ---
 
 ## Running the Platform
 
-### Start Infrastructure
+### Start Services
 
 ```bash
 docker compose up -d
@@ -244,33 +178,103 @@ docker compose up -d
 ### Start Spark Streaming
 
 ```bash
-spark-submit ...
+python spark/streaming_job.py
 ```
 
-### Execute Merge
+### Run Merge Engine
 
 ```bash
-python merge/merge_policy.py
+
+---
+
+## Clickhouse
+
+Row 1:
+──────
+PolicyID:            1
+PolicyNumber:        POL2026000001
+CustomerID:          2279
+ProductID:           10
+AgentID:             20
+BranchID:            8
+PolicyStartDate:     2025-10-17
+PolicyEndDate:       2026-10-17
+PremiumAmount:       0
+PaymentFrequency:    Half-yearly
+SumAssured:          0
+PolicyStatus:        ACTIVE
+DateCreated:         2026-07-05 11:40:33.103
+PolicyTermYears:     1
+CustomerKey:         ᴺᵁᴸᴸ
+ProductKey:          ᴺᵁᴸᴸ
+AgentKey:            ᴺᵁᴸᴸ
+BranchKey:           ᴺᵁᴸᴸ
+PolicyKey:           1
+ProcessingTimestamp: 2026-07-25 21:59:14.593
+IsDeleted:           0
+
+Row 2:
+──────
+PolicyID:            2
+PolicyNumber:        POL2026000002
+CustomerID:          2796
+ProductID:           5
+AgentID:             66
+BranchID:            2
+PolicyStartDate:     2026-02-28
+PolicyEndDate:       2027-02-28
+PremiumAmount:       0
+PaymentFrequency:    Monthly
+SumAssured:          0
+PolicyStatus:        ACTIVE
+DateCreated:         2026-07-05 11:40:33.110
+PolicyTermYears:     1
+CustomerKey:         ᴺᵁᴸᴸ
+ProductKey:          ᴺᵁᴸᴸ
+AgentKey:            ᴺᵁᴸᴸ
+BranchKey:           ᴺᵁᴸᴸ
+PolicyKey:           2
+ProcessingTimestamp: 2026-07-25 21:59:14.593
+IsDeleted:           0
+
+---
+
+
+### Trigger Airflow DAG
+
+## Airflow DAG
+
+![Airflow DAG](images/airflow.png)
+```text
+insurance_cdc_pipeline
 ```
 
-### Trigger Airflow
-
-Run the Airflow DAG or trigger it manually.
-
 ---
 
-## Future Enhancements
+## Screenshots
 
-- Schema Registry
-- Kafka Monitoring
-- Prometheus Metrics
-- Grafana Dashboards
-- Delta Lake Support
-- Docker Compose Deployment
-- Kubernetes Deployment
+| Component | Screenshot |
+|-----------|------------|
+| Airflow DAG | ![](docs/images/airflow.png) |
+| Kafka Topic | ![](docs/images/kafka-topic.png) |
+| Spark Streaming | ![](docs/images/spark-stream.png) |
+| ClickHouse | ![](docs/images/clickhouse-query.png) |
+| Merge Engine | ![](docs/images/merge-engine.png) |
 
----
 
 ## Author
 
-Developed as a real-time insurance data engineering platform demonstrating CDC, streaming analytics, and dimensional data warehousing using modern open-source technologies.
+## Author
+
+**Tunji Oseni**
+
+Senior Data Engineer
+
+GitHub:
+https://github.com/TunjiOseni
+
+LinkedIn:
+
+
+Email:
+tunjiosening@yahoo.com
